@@ -2,17 +2,15 @@
 
 AI agent that makes the phone calls you've been putting off, and hands you the phone only when a human decision is required.
 
-**Production (Vultr + TLS):** https://207.148.20.54.sslip.io
-
 Shared API contract: [`docs/contract.md`](docs/contract.md). Live demo runbook: [`docs/demo-script.md`](docs/demo-script.md). Architecture slide: [`docs/architecture.html`](docs/architecture.html).
 
-**Gate (eval, n=40):** accuracy **0.975**, **0 false allows**, 1 false escalate, tier-2 rate **0.00**, p50 **267ms**, p95 **1758ms**. Live model `IFM/K2-Horizon-375B-A23B`. Numbers from [`policy/bench_results.md`](policy/bench_results.md) — do not quote others.
+**Gate:** fixed rules check each turn first, then an LLM classifier. A risky turn, a timeout or an unusable answer hands the call to a person. An early test run is in [`policy/bench_results.md`](policy/bench_results.md); it needs a re-run before its numbers are quoted.
 
 ## Backend (Member C)
 
 Python 3.11, FastAPI. Transcript turns run the two-tier policy gate (fail closed). Booking extract / plan / summary go through the provider module (Grok; PDFs text-extracted locally with pypdf) and fall back to canned data if those keys are missing. Optional MongoDB Atlas write-through.
 
-**Live tier-1 model:** `IFM/K2-Horizon-375B-A23B` (only hosted K2 size that classified). Measured on 40 labelled turns: accuracy 0.975, **0 false allows**, 1 false escalate, p50 267ms, p95 1758ms. See [`policy/bench_results.md`](policy/bench_results.md).
+**Live tier-1 model:** `IFM/K2-Horizon-375B-A23B` (only hosted K2 size that classified).
 
 ```bash
 cd backend
@@ -42,9 +40,7 @@ Next.js 15 four-screen demo (upload → plan → call → summary) against the l
 **Live vs fake**
 
 - **Fake (default locally):** Without Twilio credentials, approve still advances and `NEXT_PUBLIC_FAKE_EVENTS=auto` replays a canned call after approve.
-- **Live / Vultr:** `PUBLIC_BASE_URL` and `AGENT_WEBHOOK_BASE_URL` are `https://207.148.20.54.sslip.io`. Production frontend uses `NEXT_PUBLIC_FAKE_EVENTS=0`. Follow [`docs/demo-script.md`](docs/demo-script.md).
-
-Seeded demo start (plan, waiting on Approve): https://207.148.20.54.sslip.io/session/demo-alex-chen/plan
+- **Live / Vultr:** `PUBLIC_BASE_URL` and `AGENT_WEBHOOK_BASE_URL` are the backend's public HTTPS address. Production frontend uses `NEXT_PUBLIC_FAKE_EVENTS=0`. Follow [`docs/demo-script.md`](docs/demo-script.md).
 
 ```bash
 cd frontend
