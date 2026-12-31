@@ -6,7 +6,7 @@ Shared API contract: [`docs/contract.md`](docs/contract.md). Live demo runbook: 
 
 **Gate:** fixed rules check each turn first, then an LLM classifier. A risky turn, a timeout or an unusable answer hands the call to a person. An early test run is in [`policy/bench_results.md`](policy/bench_results.md); it needs a re-run before its numbers are quoted.
 
-## Backend (Member C)
+## Backend (Nikunj Das Kasat)
 
 Python 3.11, FastAPI. Transcript turns run the two-tier policy gate (fail closed). Booking extract / plan / summary go through the provider module (Grok; PDFs text-extracted locally with pypdf) and fall back to canned data if those keys are missing. Optional MongoDB Atlas write-through.
 
